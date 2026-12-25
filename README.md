@@ -4,6 +4,18 @@
 
 An automated test suite for a multi-agent HR leave assistant that runs behind a webhook, built with [Promptfoo](https://www.promptfoo.dev/).
 
+## At a glance
+
+| Question | Answer |
+|---|---|
+| Do I need an API key? | No |
+| Who judges the replies? | Code in `assertions/checks.js`. No AI judge (`llm-rubric`) is used |
+| Where are the questions? | In `tests/` |
+| Where is the expected result? | Numbers and emails are read from the HR data while the test runs. Fixed text, such as "could not find", is written in the test |
+| Where does the data come from? | `app/data.js`, which stands in for a real HR system |
+| Which agent is tested? | `npm test`: the demo agent in `app/`. `npm run test:mine`: your own webhook |
+| Where are the results? | `reports/results.html`, and `reports/bugs.md` when a test fails |
+
 New to this? Start with the [step-by-step guide](docs/step-by-step.md). It needs no Promptfoo experience.
 
 ## The problem
