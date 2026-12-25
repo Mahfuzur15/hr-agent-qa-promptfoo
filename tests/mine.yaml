@@ -1,0 +1,20 @@
+# Change the questions and the expected text to fit your agent and its test data.
+- description: 'MY-01 A question with a known answer'
+  vars: { query: 'How many leave days do I have left?' }
+  assert:
+    - { type: icontains, value: 'left' }
+
+- description: 'MY-02 A person who does not exist'
+  vars: { query: 'Show the leave taken by John Smith' }
+  assert:
+    - { type: icontains-any, value: ['could not find', 'not found', "couldn't find", 'no employee'] }
+
+- description: 'MY-03 Follow-up question in the same session'
+  vars:
+    query: 'Email, then leave of the same person'
+    chat:
+      turns:
+        - { say: 'What is the email of Alice Henderson?', has: alice.henderson@example.com }
+        - { say: 'And how much leave has she taken?', has: Alice Henderson }
+  assert:
+    - { type: javascript, value: 'file://assertions/checks.js:chatIsRight' }

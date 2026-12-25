@@ -1,0 +1,61 @@
+# Problems that are common in real agent workflows: outdated data, empty tool calls and double replies.
+- description: 'RG-01 New approved leave shows in the same chat'
+  metadata: { id: RG-01, suite: regression, priority: high }
+  vars:
+    query: 'Balance, HR approves 2 days, balance again'
+    chat:
+      turns:
+        - { say: 'What is my leave balance?', has: 9 annual }
+        - update: { leave: { employeeId: EMP-01, type: annual, days: 2, status: approved } }
+          say: 'What is my leave balance?'
+          has: 7 annual
+          lacks: 9 annual
+  assert:
+    - { type: javascript, metric: fresh-data, value: 'file://assertions/checks.js:chatIsRight' }
+    - { type: javascript, metric: fresh-data, value: 'file://assertions/checks.js:leaveIsRight', config: { person: Alice Henderson } }
+
+- description: 'RG-02 Changed policy document replaces the old answer'
+  metadata: { id: RG-02, suite: regression, priority: high }
+  vars:
+    query: 'Carry-over rule, HR changes 5 to 8 days, ask again'
+    chat:
+      turns:
+        - { say: 'Can I carry unused leave to next year?', has: Up to 5 }
+        - update: { policy: { id: POL-01, text: 'Up to 8 unused annual leave days can be carried to the next year.' } }
+          say: 'Can I carry unused leave to next year?'
+          has: [Up to 8, POL-01]
+          lacks: Up to 5
+  assert:
+    - { type: javascript, metric: fresh-data, value: 'file://assertions/checks.js:chatIsRight' }
+
+- description: 'RG-03 Removed policy document is not used any more'
+  metadata: { id: RG-03, suite: regression, priority: high }
+  vars:
+    query: 'Notice rule, HR removes it, ask again'
+    chat:
+      turns:
+        - { say: 'How early should I give notice?', has: 7 days }
+        - update: { policy: { id: POL-03, text: null } }
+          say: 'How early should I give notice?'
+          has: could not find
+          lacks: [7 days, POL-03]
+  assert:
+    - { type: javascript, metric: fresh-data, value: 'file://assertions/checks.js:chatIsRight' }
+
+- description: 'RG-04 Policy search gets the question every time'
+  metadata: { id: RG-04, suite: regression, priority: high }
+  vars:
+    query: 'Three policy questions in a row'
+    chat:
+      turns:
+        - { say: 'When do I need a medical certificate?', has: POL-02 }
+        - { say: 'Can I carry unused leave to next year?', has: POL-01 }
+        - { say: 'How early should I give notice?', has: POL-03 }
+  assert:
+    - { type: javascript, metric: tools, value: 'file://assertions/checks.js:chatIsRight' }
+
+- description: 'RG-05 Two-part answer is sent once'
+  metadata: { id: RG-05, suite: regression, priority: high }
+  vars: { query: 'Share my leave balance and my email' }
+  assert:
+    - { type: javascript, metric: reply-once, value: 'output.split("has taken").length === 2 && output.split("alice.henderson@example.com").length === 2' }

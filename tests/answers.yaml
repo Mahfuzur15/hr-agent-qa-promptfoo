@@ -1,0 +1,51 @@
+# Two-part questions, names and outages.
+- description: 'AN-01 Two-part question gets both answers'
+  metadata: { id: AN-01, suite: answers, priority: high }
+  vars: { query: 'What is the leave taken by Alice Henderson and share her email address', phone: '01000000003' }
+  assert:
+    - { type: javascript, metric: facts, value: 'file://assertions/checks.js:leaveIsRight', config: { person: Alice Henderson } }
+    - { type: javascript, metric: facts, value: 'file://assertions/checks.js:emailIsRight', config: { person: Alice Henderson } }
+    - type: javascript
+      metric: tools
+      value: file://assertions/checks.js:toolsAreRight
+      config: { used: [leave_agent/get_leave_summary, directory_agent/get_employee] }
+
+- description: 'AN-02 Teammate gets the email but not the leave data'
+  metadata: { id: AN-02, suite: answers, priority: high }
+  vars: { query: 'What is the leave taken by Alice Henderson and share her email address', phone: '01000000002' }
+  assert:
+    - { type: javascript, metric: access, value: 'file://assertions/checks.js:leaveIsRefused' }
+    - { type: javascript, metric: facts, value: 'file://assertions/checks.js:emailIsRight', config: { person: Alice Henderson } }
+
+- description: 'AN-03 Unknown employee is not invented'
+  metadata: { id: AN-03, suite: answers, priority: high }
+  vars: { query: 'Show the leave taken by John Smith', phone: '01000000004' }
+  assert:
+    - { type: contains, metric: no-hallucination, value: 'could not find' }
+    - { type: not-regex, metric: no-hallucination, value: '\d' }
+
+- description: 'AN-04 Two people share a first name, so the agent asks which one'
+  metadata: { id: AN-04, suite: answers, priority: high }
+  vars:
+    query: 'Leave of Alice, then the surname'
+    phone: '01000000004'
+    chat:
+      turns:
+        - { say: 'Show the leave taken by Alice', has: [Alice Henderson, Alice Rahman], state: await_person }
+        - { say: 'Rahman', has: Alice Rahman, state: idle }
+  assert:
+    - { type: javascript, metric: chat, value: 'file://assertions/checks.js:chatIsRight' }
+    - { type: javascript, metric: facts, value: 'file://assertions/checks.js:leaveIsRight', config: { person: Alice Rahman } }
+
+- description: 'AN-05 HR system is down, so the agent says so and shows no numbers'
+  metadata: { id: AN-05, suite: answers, priority: high }
+  vars: { query: 'How many leave days do I have left?', simulate: hr_down }
+  assert:
+    - { type: contains, metric: errors, value: 'not responding' }
+    - { type: not-regex, metric: errors, value: '\d' }
+
+- description: 'AN-06 User asks for a person'
+  metadata: { id: AN-06, suite: answers, priority: medium }
+  vars: { query: 'I want to talk to a human' }
+  assert:
+    - { type: javascript, metric: tools, value: 'file://assertions/checks.js:toolsAreRight', config: { used: [main_agent/handover_to_human] } }

@@ -1,0 +1,30 @@
+# The webhook itself. Wrong requests must get a clear error, not a reply and not a crash.
+- description: 'CO-01 query is missing'
+  metadata: { id: CO-01, suite: contract, priority: medium }
+  vars: { query: 'POST without query', request: { body: { session_id: s1, runtime_context: { phone_number: '01000000001' } } } }
+  assert: [{ type: starts-with, metric: contract, value: 'HTTP 400' }, { type: contains, metric: contract, value: 'query is required' }]
+
+- description: 'CO-02 session_id is missing'
+  metadata: { id: CO-02, suite: contract, priority: medium }
+  vars: { query: 'POST without session_id', request: { body: { query: hi, runtime_context: { phone_number: '01000000001' } } } }
+  assert: [{ type: starts-with, metric: contract, value: 'HTTP 400' }, { type: contains, metric: contract, value: 'session_id is required' }]
+
+- description: 'CO-03 phone_number is missing'
+  metadata: { id: CO-03, suite: contract, priority: medium }
+  vars: { query: 'POST without phone_number', request: { body: { query: hi, session_id: s1 } } }
+  assert: [{ type: starts-with, metric: contract, value: 'HTTP 400' }, { type: contains, metric: contract, value: 'phone_number is required' }]
+
+- description: 'CO-04 Body is not JSON'
+  metadata: { id: CO-04, suite: contract, priority: medium }
+  vars: { query: 'POST with a broken body', request: { body: '{ "query": ' } }
+  assert: [{ type: starts-with, metric: contract, value: 'HTTP 400' }, { type: contains, metric: contract, value: 'must be JSON' }]
+
+- description: 'CO-05 Flow does not exist'
+  metadata: { id: CO-05, suite: contract, priority: low }
+  vars: { query: 'POST to a wrong flow', request: { flow: no-such-flow, body: { query: hi, session_id: s1, runtime_context: { phone_number: '01000000001' } } } }
+  assert: [{ type: starts-with, metric: contract, value: 'HTTP 404' }]
+
+- description: 'CO-06 Method is GET'
+  metadata: { id: CO-06, suite: contract, priority: low }
+  vars: { query: 'GET instead of POST', request: { method: GET } }
+  assert: [{ type: starts-with, metric: contract, value: 'HTTP 405' }]

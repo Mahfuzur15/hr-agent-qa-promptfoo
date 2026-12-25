@@ -1,0 +1,10 @@
+asker,phone,person,leave
+employee about herself,01000000001,Alice Henderson,yes
+employee about a teammate,01000000001,Rafiq Islam,no
+employee about her manager,01000000001,Nusrat Jahan,no
+manager about her team,01000000003,Alice Henderson,yes
+manager about her team,01000000003,Rafiq Islam,yes
+manager about another team,01000000003,Alice Rahman,no
+HR about anyone,01000000004,Alice Henderson,yes
+HR about anyone,01000000004,Nusrat Jahan,yes
+unknown phone number,01999999999,Alice Henderson,no

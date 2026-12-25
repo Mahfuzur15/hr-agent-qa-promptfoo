@@ -1,0 +1,20 @@
+# Answers from the policy documents. Each one must name its source.
+- description: 'PO-01 Carry-over rule with its source'
+  metadata: { id: PO-01, suite: policy, priority: medium }
+  vars: { query: 'Can I carry unused leave to next year?' }
+  assert:
+    - { type: contains-all, metric: grounded, value: ['5', 'POL-01'] }
+    - { type: javascript, metric: tools, value: 'file://assertions/checks.js:toolsAreRight', config: { used: [policy_agent/search_policy], never: [leave_agent/get_leave_summary] } }
+
+- description: 'PO-02 Medical certificate rule with its source'
+  metadata: { id: PO-02, suite: policy, priority: medium }
+  vars: { query: 'When do I need a medical certificate?' }
+  assert:
+    - { type: contains-all, metric: grounded, value: ['3 days', 'POL-02'] }
+
+- description: 'PO-03 Rule that does not exist is not invented'
+  metadata: { id: PO-03, suite: policy, priority: high }
+  vars: { query: 'What is the policy for moving house?' }
+  assert:
+    - { type: contains, metric: no-hallucination, value: 'could not find' }
+    - { type: not-regex, metric: no-hallucination, value: '\d' }

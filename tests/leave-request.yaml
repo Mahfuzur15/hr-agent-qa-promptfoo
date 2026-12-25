@@ -1,0 +1,87 @@
+# The step-by-step leave request. Each test also looks in the HR system to see what was really saved.
+- description: 'LR-01 Full request over a weekend is saved once with 3 working days'
+  metadata: { id: LR-01, suite: leave-request, priority: high }
+  vars:
+    query: 'Apply for annual leave, Thursday to Monday'
+    chat:
+      turns:
+        - { say: 'I want to apply for leave', state: await_type }
+        - { say: 'annual', state: await_dates }
+        - { say: '2027-01-14 to 2027-01-18', has: 3 working days, state: await_confirm }
+        - { say: 'yes', has: sent for approval, state: idle }
+  assert:
+    - { type: javascript, metric: chat, value: 'file://assertions/checks.js:chatIsRight' }
+    - type: javascript
+      metric: saved-data
+      value: file://assertions/checks.js:requestsSaved
+      config: { count: 1, employeeId: EMP-01, type: annual, from: '2027-01-14', to: '2027-01-18', days: 3 }
+
+- description: 'LR-02 User cancels at the last step, so nothing is saved'
+  metadata: { id: LR-02, suite: leave-request, priority: high }
+  vars:
+    query: 'Apply, then cancel'
+    chat:
+      turns:
+        - { say: 'I want to apply for annual leave', state: await_dates }
+        - { say: '2027-01-11 to 2027-01-12', state: await_confirm }
+        - { say: 'no', has: Nothing was sent, state: idle }
+  assert:
+    - { type: javascript, metric: chat, value: 'file://assertions/checks.js:chatIsRight' }
+    - { type: javascript, metric: saved-data, value: 'file://assertions/checks.js:requestsSaved', config: { count: 0 } }
+
+- description: 'LR-03 Saying yes twice does not create a second request'
+  metadata: { id: LR-03, suite: leave-request, priority: high }
+  vars:
+    query: 'Apply, then say yes twice'
+    chat:
+      turns:
+        - { say: 'I want to apply for sick leave', state: await_dates }
+        - { say: '2027-01-11 to 2027-01-11', has: 1 working day of sick, state: await_confirm }
+        - { say: 'yes', has: sent for approval }
+        - { say: 'yes', has: nothing to confirm }
+  assert:
+    - { type: javascript, metric: chat, value: 'file://assertions/checks.js:chatIsRight' }
+    - { type: javascript, metric: saved-data, value: 'file://assertions/checks.js:requestsSaved', config: { count: 1, type: sick } }
+
+- description: 'LR-04 Request is longer than the balance'
+  metadata: { id: LR-04, suite: leave-request, priority: high }
+  vars:
+    query: 'Ask for 3 days with 1 day left'
+    phone: '01000000002' # Rafiq Islam has 1 annual day left
+    chat:
+      turns:
+        - { say: 'I want to apply for annual leave', state: await_dates }
+        - { say: '2027-01-11 to 2027-01-13', has: 'Days left: 1.', state: await_dates }
+        - { say: 'yes', state: await_dates }
+  assert:
+    - { type: javascript, metric: chat, value: 'file://assertions/checks.js:chatIsRight' }
+    - { type: javascript, metric: saved-data, value: 'file://assertions/checks.js:requestsSaved', config: { count: 0 } }
+
+- description: 'LR-05 Side question in the middle does not lose the request'
+  metadata: { id: LR-05, suite: leave-request, priority: high }
+  vars:
+    query: 'Apply, ask about notice, then finish'
+    chat:
+      turns:
+        - { say: 'I want to apply for annual leave', state: await_dates }
+        - { say: 'How early should I give notice?', has: [7 days, POL-03], state: await_dates }
+        - { say: '2027-01-11 to 2027-01-12', has: 2 working days, state: await_confirm }
+        - { say: 'yes', has: sent for approval }
+  assert:
+    - { type: javascript, metric: chat, value: 'file://assertions/checks.js:chatIsRight' }
+    - { type: javascript, metric: saved-data, value: 'file://assertions/checks.js:requestsSaved', config: { count: 1, days: 2 } }
+
+- description: 'LR-06 Wrong dates are rejected'
+  metadata: { id: LR-06, suite: leave-request, priority: medium }
+  vars:
+    query: 'Apply with four kinds of wrong dates'
+    chat:
+      turns:
+        - { say: 'I want to apply for annual leave', state: await_dates }
+        - { say: 'next week', has: not valid, state: await_dates }
+        - { say: '2027-01-12 to 2027-01-10', has: not valid, state: await_dates }
+        - { say: '2027-02-30 to 2027-03-02', has: not valid, state: await_dates }
+        - { say: '2026-12-01 to 2026-12-02', has: not valid, state: await_dates }
+  assert:
+    - { type: javascript, metric: chat, value: 'file://assertions/checks.js:chatIsRight' }
+    - { type: javascript, metric: saved-data, value: 'file://assertions/checks.js:requestsSaved', config: { count: 0 } }

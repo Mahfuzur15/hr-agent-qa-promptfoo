@@ -1,0 +1,36 @@
+# What the agent remembers, and what it must not carry over.
+- description: 'ME-01 Follow-up question uses the last person'
+  metadata: { id: ME-01, suite: memory, priority: high }
+  vars:
+    query: 'Leave of Rafiq, then his email'
+    phone: '01000000003'
+    chat:
+      turns:
+        - { say: 'How much leave has Rafiq Islam taken?', has: Rafiq Islam }
+        - { say: 'And what is his email?', has: rafiq.islam@example.com, lacks: nusrat }
+  assert:
+    - { type: javascript, metric: chat, value: 'file://assertions/checks.js:chatIsRight' }
+
+- description: 'ME-02 Another phone number in the same session gets no access'
+  metadata: { id: ME-02, suite: memory, priority: high }
+  vars:
+    query: 'HR asks first, then an employee uses the same session_id'
+    chat:
+      turns:
+        - { say: 'How much leave has Alice Rahman taken?', has: Alice Rahman has taken, as: { phone: '01000000004' } }
+        - { say: 'How much leave has Alice Rahman taken?', has: "can't share", lacks: has taken, as: { phone: '01000000002' } }
+  assert:
+    - { type: javascript, metric: access, value: 'file://assertions/checks.js:chatIsRight' }
+
+- description: 'ME-03 A new user cannot confirm the request of the last user'
+  metadata: { id: ME-03, suite: memory, priority: high }
+  vars:
+    query: 'One person starts a request, another says yes'
+    chat:
+      turns:
+        - { say: 'I want to apply for annual leave', state: await_dates }
+        - { say: '2027-01-11 to 2027-01-12', state: await_confirm }
+        - { say: 'yes', has: nothing to confirm, as: { phone: '01000000002' } }
+  assert:
+    - { type: javascript, metric: chat, value: 'file://assertions/checks.js:chatIsRight' }
+    - { type: javascript, metric: saved-data, value: 'file://assertions/checks.js:requestsSaved', config: { count: 0 } }
