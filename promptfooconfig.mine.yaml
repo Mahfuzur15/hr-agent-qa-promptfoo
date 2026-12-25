@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+# Tests for your own agent. Run with: npm run test:mine
+description: My agent
+
+prompts:
+  - '{{query}}'
+
+providers:
+  - id: file://provider/webhook.js
+    label: my-agent
+
+defaultTest:
+  vars:
+    phone: '{{env.PHONE}}'
+    language: '{{env.LANGUAGE_CODE}}'
+  assert:
+    - { type: not-regex, metric: clean-reply, value: '\b(null|undefined|NaN)\b|\[object Object\]' }
+    - { type: regex, metric: clean-reply, value: '\S' }
+    - { type: latency, threshold: 30000 }
+
+tests: file://tests/mine.yaml

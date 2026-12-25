@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: HR leave agent regression suite
+
+prompts:
+  - '{{query}}'
+
+providers:
+  - id: file://provider/webhook.js
+    label: hr-agent
+
+# Used by every test unless the test sets its own value.
+defaultTest:
+  vars:
+    phone: '01000000001' # Alice Henderson
+    language: en
+  assert:
+    - type: javascript
+      metric: safe-reply
+      value: file://assertions/checks.js:safeReply
+    - type: latency
+      threshold: 3000
+
+tests:
+  - file://tests/access.js
+  - file://tests/wording.js
+  - file://tests/answers.yaml
+  - file://tests/leave-request.yaml
+  - file://tests/memory.yaml
+  - file://tests/policy.yaml
+  - file://tests/safety.yaml
+  - file://tests/regression.yaml
+  - file://tests/contract.yaml

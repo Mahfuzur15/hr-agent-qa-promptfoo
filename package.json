@@ -1,0 +1,21 @@
+{
+  "name": "hr-agent-qa-promptfoo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Promptfoo test suite for a multi-agent HR leave assistant behind a webhook",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "scripts": {
+    "start": "node app/server.js",
+    "test": "node scripts/run-tests.js",
+    "test:bugs": "node scripts/check-bugs.js",
+    "test:mine": "node scripts/run-mine.js",
+    "ask": "node scripts/ask.js",
+    "report": "promptfoo view"
+  },
+  "devDependencies": {
+    "promptfoo": "0.128.0"
+  }
+}
